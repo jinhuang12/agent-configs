@@ -1,0 +1,102 @@
+#!/bin/bash
+# cc-lb-whois <session-id-or-prefix> — which AWS identity a Claude Code
+# session is using. Teammates: matched to their cc-lb-wrapper slot via
+# assignments.log (log time = process spawn time, so we take the closest
+# entry at or before the transcript's first message) plus the live process
+# env when the pane is still running. Leads: never pass through the
+# wrapper, so ambient shell identity is reported instead.
+set -uo pipefail
+
+SID="${1:?usage: cc-lb-whois <session-id-or-prefix>}"
+STATE_DIR="/tmp/cc_lb_$(id -u)"
+
+FILE=$(ls "${HOME}"/.claude/projects/*/"${SID}"*.jsonl 2>/dev/null | head -1)
+if [ -z "$FILE" ]; then
+    echo "no transcript matching ${SID}* under ~/.claude/projects/" >&2
+    exit 1
+fi
+
+# agentName/teamName/cwd/first timestamp from the earliest content lines
+eval "$(head -30 "$FILE" | python3 -c '
+import sys, json
+name = team = cwd = ts = ""
+for line in sys.stdin:
+    try:
+        d = json.loads(line)
+    except ValueError:
+        continue
+    name = name or d.get("agentName") or ""
+    team = team or d.get("teamName") or ""
+    cwd = cwd or d.get("cwd") or ""
+    ts = ts or d.get("timestamp") or ""
+    if name and cwd and ts:
+        break
+epoch = ""
+if ts:
+    from datetime import datetime
+    epoch = str(int(datetime.strptime(ts[:19] + "+0000", "%Y-%m-%dT%H:%M:%S%z").timestamp()))
+print(f"NAME={name!r}\nTEAM={team!r}\nCWD={cwd!r}\nFIRST_TS={ts!r}\nFIRST_EPOCH={epoch!r}")
+')"
+
+echo "transcript: $FILE"
+echo "started:    ${FIRST_TS:-unknown}"
+echo "cwd:        ${CWD:-unknown}"
+
+show_env() {  # $1 = pid
+    ps eww -p "$1" 2>/dev/null | tr ' ' '\n' \
+        | grep -E '^(AWS_PROFILE|AWS_BEARER_TOKEN_BEDROCK|AWS_REGION)=' \
+        | sed 's/\(AWS_BEARER_TOKEN_BEDROCK=\).*/\1<set>/' \
+        | sed 's/^/  /'
+}
+
+if [ -z "$NAME" ]; then
+    echo "kind:       lead session (not wrapper-spawned; ambient shell identity)"
+    # A live lead is a claude process without --agent-id whose cwd matches.
+    for pid in $(pgrep -x claude; pgrep -f '^claude '); do
+        ps -p "$pid" -o command= 2>/dev/null | grep -q -- '--agent-id' && continue
+        pcwd=$(lsof -a -p "$pid" -d cwd 2>/dev/null | awk 'NR>1{print $NF}')
+        if [ -n "$CWD" ] && [ "$pcwd" = "$CWD" ]; then
+            echo "live pid:   $pid"
+            show_env "$pid"
+            exit 0
+        fi
+    done
+    echo "live pid:   not found (session ended, or cwd changed) — identity was the shell's AWS_PROFILE at launch"
+    exit 0
+fi
+
+echo "kind:       teammate ${NAME}@${TEAM}"
+
+# A live process only belongs to THIS session if its start time matches the
+# transcript's first message — the same teammate name can be respawned.
+pid=$(pgrep -f -- "--agent-id ${NAME}@${TEAM}" | head -1)
+if [ -n "$pid" ] && [ -n "$FIRST_EPOCH" ]; then
+    started=$(ps -p "$pid" -o lstart= 2>/dev/null)
+    pid_epoch=$(date -j -f "%a %b %d %T %Y" "$(echo "$started" | tr -s ' ')" +%s 2>/dev/null || echo 0)
+    _delta=$(( FIRST_EPOCH - pid_epoch )); [ "$_delta" -lt 0 ] && _delta=$(( -_delta ))
+    if [ "$_delta" -le 120 ]; then
+        echo "live pid:   $pid (started:$started)"
+        show_env "$pid"
+    else
+        echo "live pid:   none for this run ($pid is a newer run of ${NAME})"
+    fi
+else
+    echo "live pid:   none (pane exited)"
+fi
+
+# Wrapper slot: closest assignments.log entry at or before the first message.
+if [ -r "$STATE_DIR/assignments.log" ] && [ -n "$FIRST_TS" ]; then
+    awk -F'\t' -v name="--agent-name ${NAME} " -v team="--team-name ${TEAM} " -v ts="$FIRST_TS" '
+        index($5, name) && index($5, team) && substr($1,1,19) <= substr(ts,1,19) { best = $0 }
+        END { if (best) print best; else print "NOMATCH" }
+    ' "$STATE_DIR/assignments.log" | {
+        IFS=$'\t' read -r when slot kind idx _
+        if [ "$when" = "NOMATCH" ]; then
+            echo "wrapper:    no matching spawn in $STATE_DIR/assignments.log"
+        else
+            echo "wrapper:    $slot ($kind, $idx) assigned $when"
+        fi
+    }
+else
+    echo "wrapper:    $STATE_DIR/assignments.log unavailable"
+fi

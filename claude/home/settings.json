@@ -1,0 +1,262 @@
+{
+  "env": {
+    "ANTHROPIC_DEFAULT_FABLE_MODEL": "global.anthropic.claude-fable-5-2[1m]",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "global.anthropic.claude-haiku-5-5[1m]",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "global.anthropic.claude-opus-5-5[1m]",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "global.anthropic.claude-sonnet-5-5[1m]",
+    "AWS_REGION": "us-west-2",
+    "CC_LB_BEDROCK_KEY_FILES": "__HOME__/.claude/secrets/bedrock-key-1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "400000",
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "CLAUDE_CODE_TEAMMATE_COMMAND": "__HOME__/.claude/cc-lb-wrapper.sh",
+    "CLAUDE_CODE_USE_BEDROCK": "1",
+    "CLAUDE_CODE_USE_MANTLE": "1",
+    "ENABLE_PROMPT_CACHING_1H": "1"
+  },
+  "permissions": {
+    "allow": [],
+    "defaultMode": "bypassPermissions"
+  },
+  "model": "fable",
+  "skillOverrides": {
+    "audit": "off",
+    "debate": "off",
+    "gpu-kernel-catalog": "off"
+  },
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CURSOR_VERSION\" ] && [ -n \"$CURSOR_PROJECT_DIR\" ] && /usr/bin/grep -qs __letitbrew_cursor_hook \"$HOME/.cursor/hooks.json\" && exit 0; c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; [ -x \"$c\" ] || c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; \"$c\" hook claude Notification >/dev/null 2>&1; : # __letitbrew_hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CURSOR_VERSION\" ] && [ -n \"$CURSOR_PROJECT_DIR\" ] && /usr/bin/grep -qs __letitbrew_cursor_hook \"$HOME/.cursor/hooks.json\" && exit 0; c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; [ -x \"$c\" ] || c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; \"$c\" hook claude PermissionRequest >/dev/null 2>&1; : # __letitbrew_hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CURSOR_VERSION\" ] && [ -n \"$CURSOR_PROJECT_DIR\" ] && /usr/bin/grep -qs __letitbrew_cursor_hook \"$HOME/.cursor/hooks.json\" && exit 0; c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; [ -x \"$c\" ] || c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; \"$c\" hook claude PostCompact >/dev/null 2>&1; : # __letitbrew_hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash __HOME__/.claude/hooks/write-reminder.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "SendMessage",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/bash __HOME__/.claude/hooks/teammate-mirror.sh",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CURSOR_VERSION\" ] && [ -n \"$CURSOR_PROJECT_DIR\" ] && /usr/bin/grep -qs __letitbrew_cursor_hook \"$HOME/.cursor/hooks.json\" && exit 0; c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; [ -x \"$c\" ] || c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; \"$c\" hook claude PostToolUse >/dev/null 2>&1; : # __letitbrew_hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CURSOR_VERSION\" ] && [ -n \"$CURSOR_PROJECT_DIR\" ] && /usr/bin/grep -qs __letitbrew_cursor_hook \"$HOME/.cursor/hooks.json\" && exit 0; c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; [ -x \"$c\" ] || c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; \"$c\" hook claude PreCompact >/dev/null 2>&1; : # __letitbrew_hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/bash __HOME__/.claude/hooks/midturn-inbox-inject.sh",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CURSOR_VERSION\" ] && [ -n \"$CURSOR_PROJECT_DIR\" ] && /usr/bin/grep -qs __letitbrew_cursor_hook \"$HOME/.cursor/hooks.json\" && exit 0; c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; [ -x \"$c\" ] || c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; \"$c\" hook claude PreToolUse >/dev/null 2>&1; : # __letitbrew_hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CURSOR_VERSION\" ] && [ -n \"$CURSOR_PROJECT_DIR\" ] && /usr/bin/grep -qs __letitbrew_cursor_hook \"$HOME/.cursor/hooks.json\" && exit 0; c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; [ -x \"$c\" ] || c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; \"$c\" hook claude SessionEnd >/dev/null 2>&1; : # __letitbrew_hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CURSOR_VERSION\" ] && [ -n \"$CURSOR_PROJECT_DIR\" ] && /usr/bin/grep -qs __letitbrew_cursor_hook \"$HOME/.cursor/hooks.json\" && exit 0; c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; [ -x \"$c\" ] || c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; \"$c\" hook claude SessionStart >/dev/null 2>&1; : # __letitbrew_hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CURSOR_VERSION\" ] && [ -n \"$CURSOR_PROJECT_DIR\" ] && /usr/bin/grep -qs __letitbrew_cursor_hook \"$HOME/.cursor/hooks.json\" && exit 0; c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; [ -x \"$c\" ] || c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; \"$c\" hook claude Stop >/dev/null 2>&1; : # __letitbrew_hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CURSOR_VERSION\" ] && [ -n \"$CURSOR_PROJECT_DIR\" ] && /usr/bin/grep -qs __letitbrew_cursor_hook \"$HOME/.cursor/hooks.json\" && exit 0; c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; [ -x \"$c\" ] || c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; \"$c\" hook claude StopFailure >/dev/null 2>&1; : # __letitbrew_hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CURSOR_VERSION\" ] && [ -n \"$CURSOR_PROJECT_DIR\" ] && /usr/bin/grep -qs __letitbrew_cursor_hook \"$HOME/.cursor/hooks.json\" && exit 0; c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; [ -x \"$c\" ] || c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; \"$c\" hook claude SubagentStart >/dev/null 2>&1; : # __letitbrew_hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CURSOR_VERSION\" ] && [ -n \"$CURSOR_PROJECT_DIR\" ] && /usr/bin/grep -qs __letitbrew_cursor_hook \"$HOME/.cursor/hooks.json\" && exit 0; c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; [ -x \"$c\" ] || c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; \"$c\" hook claude SubagentStop >/dev/null 2>&1; : # __letitbrew_hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash __HOME__/.claude/hooks/prompt-instruction-every-n.sh"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -n \"$CURSOR_VERSION\" ] && [ -n \"$CURSOR_PROJECT_DIR\" ] && /usr/bin/grep -qs __letitbrew_cursor_hook \"$HOME/.cursor/hooks.json\" && exit 0; c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; [ -x \"$c\" ] || c='/Applications/Let It Brew.app/Contents/Helpers/letitbrew'; \"$c\" hook claude UserPromptSubmit >/dev/null 2>&1; : # __letitbrew_hook",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "enableWorkflows": true,
+  "statusLine": {
+    "type": "command",
+    "command": "bash ~/.claude/statusline-command.sh"
+  },
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true,
+    "pave-init@jinhuang12-plugins": true,
+    "plugin-dev@claude-plugins-official": true,
+    "skill-creator@claude-plugins-official": true,
+    "slack@claude-plugins-official": false,
+    "superpowers@claude-plugins-official": true,
+    "vllm-neuron-parity@jinhuang12-plugins": true
+  },
+  "extraKnownMarketplaces": {
+    "jinhuang12-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "jinhuang12/pave"
+      },
+      "autoUpdate": true
+    },
+    "openai-codex": {
+      "source": {
+        "source": "github",
+        "repo": "openai/codex-plugin-cc"
+      }
+    }
+  },
+  "outputStyle": "Concise ADHD",
+  "alwaysThinkingEnabled": true,
+  "effortLevel": "xhigh",
+  "modelSettings": {
+    "claude-fable-5-2": {
+      "effortLevel": "xhigh"
+    },
+    "claude-opus-5-5": {
+      "effortLevel": "xhigh"
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "xhigh"
+    }
+  },
+  "tui": "fullscreen",
+  "skipDangerousModePermissionPrompt": true,
+  "skipWorkflowUsageWarning": true,
+  "theme": "auto",
+  "verbose": false,
+  "preferredNotifChannel": "auto",
+  "autoCompactEnabled": true,
+  "idleCompaction": true,
+  "switchModelsOnFlag": false,
+  "terminalProgressBarEnabled": true,
+  "teammateMode": "tmux"
+}
